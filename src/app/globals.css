@@ -1,0 +1,55 @@
+@import "tailwindcss";
+
+@theme {
+  /* Palette issue directement du logo Light Woods (couleurs unies, sans dégradé) */
+  --color-forest-950: #0B3D1C;
+  --color-forest-900: #0F5E2A;
+  --color-forest-800: #137334;
+  --color-forest-700: #168A3E;
+  --color-forest-600: #1EA34C;
+  --color-forest-500: #28B85B;
+  --color-forest-200: #B8E8C8;
+  --color-forest-100: #DCF5E4;
+  --color-forest-50: #F1FBF4;
+
+  --color-wood-950: #2C1A0E;
+  --color-wood-900: #422612;
+  --color-wood-800: #5C3415;
+  --color-wood-700: #7A481D;
+  --color-wood-500: #D98A1B;
+  --color-wood-300: #F0B654;
+  --color-wood-100: #F7E9D7;
+  --color-wood-50: #FCF7F0;
+
+  /* Bords droits architecturaux (aucun coin arrondi générique) */
+  --radius-xs: 0px;
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-xl: 0px;
+  --radius-2xl: 0px;
+  --radius-3xl: 0px;
+  --radius-full: 0px;
+}
+
+img[alt="Logo Light Woods"] {
+  border-radius: 9999px !important;
+}
+
+@layer base {
+  body {
+    background-color: #FFFFFF;
+    color: #111827;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+}
