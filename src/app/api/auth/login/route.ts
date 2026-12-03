@@ -42,6 +42,18 @@ const DEMO_USERS: Record<
     email: "lecteur@lightwoods.cd",
     role: UserRole.LECTEUR,
   },
+  "vendeur@equateur-bois.cd": {
+    id: "demo-vendeur-1",
+    name: "Bienvenu Bokolo",
+    email: "vendeur@equateur-bois.cd",
+    role: UserRole.VENDEUR,
+  },
+  "acheteur@lightwoods.cd": {
+    id: "demo-acheteur",
+    name: "Jean-Pierre Kasongo",
+    email: "acheteur@lightwoods.cd",
+    role: UserRole.ACHETEUR,
+  },
 };
 
 export async function POST(request: Request) {

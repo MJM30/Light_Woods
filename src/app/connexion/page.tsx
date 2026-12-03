@@ -26,7 +26,10 @@ export default function ConnexionPage() {
       if (!res.ok) {
         setError(data.error || "Échec de la connexion.");
       } else {
-        router.push("/dashboard");
+        const role = data.user?.role;
+        const target =
+          role === "VENDEUR" ? "/vendeur" : role === "ACHETEUR" ? "/acheteur" : "/dashboard";
+        router.push(target);
         router.refresh();
       }
     } catch {
@@ -114,9 +117,9 @@ export default function ConnexionPage() {
           <div className="grid grid-cols-2 gap-1.5 pt-1">
             {[
               { label: "Admin (Light)", mail: "admin@lightwoods.cd" },
+              { label: "Vendeur (Scierie Équateur)", mail: "vendeur@equateur-bois.cd" },
+              { label: "Acheteur (J.-P. Kasongo)", mail: "acheteur@lightwoods.cd" },
               { label: "Gestionnaire (Grace Kabila)", mail: "gestion@lightwoods.cd" },
-              { label: "Caissier (Dieudonné Mbuyi)", mail: "caisse@lightwoods.cd" },
-              { label: "Lecteur (Clarisse Nsimba)", mail: "lecteur@lightwoods.cd" },
             ].map((acc) => (
               <button
                 key={acc.mail}

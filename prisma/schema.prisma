@@ -12,6 +12,57 @@ enum UserRole {
   GESTIONNAIRE
   CAISSIER
   LECTEUR
+  VENDEUR
+  ACHETEUR
+}
+
+enum ShopStatus {
+  EN_ATTENTE
+  VERIFIE
+  SUSPENDU
+  REFUSE
+}
+
+enum ListingStatus {
+  ACTIF
+  EN_PAUSE
+  RETIRE
+  MODERE
+}
+
+enum MarketplacePaymentMethod {
+  MPESA
+  ORANGE_MONEY
+  AIRTEL_MONEY
+  WAVE
+  ESPECES_VENDEUR
+  ESPECES_LIVREUR
+}
+
+enum MarketplacePaymentStatus {
+  EN_ATTENTE
+  A_ENCAISSER
+  PARTIEL
+  PAYE
+  REMBOURSE
+  ECHEC
+}
+
+enum MarketplaceOrderStatus {
+  EN_ATTENTE
+  CONFIRMEE
+  EN_PREPARATION
+  EXPEDIEE
+  LIVREE
+  ANNULEE
+  REMBOURSEE
+}
+
+enum DisputeStatus {
+  OUVERT
+  EN_COURS
+  RESOLU_REMBOURSE
+  REJETE
 }
 
 enum CustomerType {
@@ -107,6 +158,10 @@ model User {
   stockMovements   StockMovement[]
   cashTransactions CashTransaction[]
   auditLogs        AuditLog[]
+  sellerShop       SellerShop?
+  buyerOrders      MarketplaceOrder[]
+  inquiries        SellerInquiry[]
+  disputes         MarketplaceDispute[]
 }
 
 model Customer {
@@ -372,4 +427,185 @@ model AuditLog {
 
   @@index([entityType])
   @@index([createdAt])
+}
+
+// ============================================================================
+// MARKETPLACE MULTI-ENTREPRISES LIGHT WOODS (B2B / B2C)
+// ============================================================================
+
+model PlatformSettings {
+  id             String   @id @default("default")
+  commissionRate Decimal  @default(10.00) @db.Decimal(5, 2)
+  currency       String   @default("USD")
+  updatedAt      DateTime @updatedAt
+}
+
+model SellerShop {
+  id               String     @id @default(cuid())
+  ownerId          String     @unique
+  slug             String     @unique
+  tradeName        String
+  legalName        String
+  logoUrl          String?
+  coverImageUrl    String?
+  description      String?
+  phone            String
+  email            String
+  address          String
+  city             String
+  country          String     @default("RDC")
+  deliveryZones    String?
+  contactPerson    String
+  verificationInfo String?
+  status           ShopStatus @default(EN_ATTENTE)
+  createdAt        DateTime   @default(now())
+  updatedAt        DateTime   @updatedAt
+
+  owner     User               @relation(fields: [ownerId], references: [id])
+  listings  Listing[]
+  orders    MarketplaceOrder[]
+  inquiries SellerInquiry[]
+
+  @@index([status])
+  @@index([country, city])
+}
+
+model Listing {
+  id            String        @id @default(cuid())
+  shopId        String
+  sku           String
+  title         String
+  category      String
+  species       String
+  lengthCm      Float?
+  widthCm       Float?
+  thicknessMm   Float?
+  unit          WoodUnit      @default(PIECE)
+  availableQty  Decimal       @default(0) @db.Decimal(14, 3)
+  price         Decimal       @db.Decimal(14, 2)
+  condition     WoodCondition @default(SEC)
+  country       String        @default("RDC")
+  city          String
+  deliveryTerms String?
+  description   String?
+  images        String[]      @default([])
+  status        ListingStatus @default(ACTIF)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  shop       SellerShop             @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  orderItems MarketplaceOrderItem[]
+  inquiries  SellerInquiry[]
+
+  @@index([shopId])
+  @@index([status])
+  @@index([category])
+  @@index([species])
+  @@index([country, city])
+}
+
+model MarketplaceOrder {
+  id                 String                   @id @default(cuid())
+  reference          String                   @unique
+  buyerId            String
+  shopId             String
+  subtotal           Decimal                  @db.Decimal(14, 2)
+  deliveryFee        Decimal                  @default(0) @db.Decimal(14, 2)
+  totalAmount        Decimal                  @db.Decimal(14, 2)
+  commissionRate     Decimal                  @db.Decimal(5, 2)
+  commissionAmount   Decimal                  @db.Decimal(14, 2)
+  sellerNetAmount    Decimal                  @db.Decimal(14, 2)
+  paidAmount         Decimal                  @default(0) @db.Decimal(14, 2)
+  paymentMethod      MarketplacePaymentMethod
+  paymentStatus      MarketplacePaymentStatus @default(EN_ATTENTE)
+  paymentProviderRef String?
+  orderStatus        MarketplaceOrderStatus   @default(EN_ATTENTE)
+  deliveryAddress    String
+  deliveryCity       String
+  buyerPhone         String
+  notes              String?
+  stockDeducted      Boolean                  @default(false)
+  createdAt          DateTime                 @default(now())
+  updatedAt          DateTime                 @updatedAt
+
+  buyer    User                   @relation(fields: [buyerId], references: [id])
+  shop     SellerShop             @relation(fields: [shopId], references: [id])
+  items    MarketplaceOrderItem[]
+  payments MarketplacePayment[]
+  disputes MarketplaceDispute[]
+
+  @@index([buyerId])
+  @@index([shopId])
+  @@index([orderStatus])
+  @@index([paymentStatus])
+}
+
+model MarketplaceOrderItem {
+  id         String  @id @default(cuid())
+  orderId    String
+  listingId  String
+  quantity   Decimal @db.Decimal(14, 3)
+  unitPrice  Decimal @db.Decimal(14, 2)
+  totalPrice Decimal @db.Decimal(14, 2)
+
+  order   MarketplaceOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  listing Listing          @relation(fields: [listingId], references: [id])
+
+  @@index([orderId])
+  @@index([listingId])
+}
+
+model MarketplacePayment {
+  id             String                   @id @default(cuid())
+  orderId        String
+  amount         Decimal                  @db.Decimal(14, 2)
+  method         MarketplacePaymentMethod
+  providerStatus String                   @default("EN_ATTENTE_PRESTATAIRE")
+  providerRef    String?
+  isRefund       Boolean                  @default(false)
+  note           String?
+  createdAt      DateTime                 @default(now())
+
+  order MarketplaceOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
+}
+
+model SellerInquiry {
+  id          String   @id @default(cuid())
+  shopId      String
+  listingId   String?
+  buyerId     String?
+  buyerName   String
+  buyerPhone  String
+  buyerEmail  String?
+  message     String
+  sellerReply String?
+  status      String   @default("OUVERT")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  shop    SellerShop @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  listing Listing?   @relation(fields: [listingId], references: [id])
+  buyer   User?      @relation(fields: [buyerId], references: [id])
+
+  @@index([shopId])
+  @@index([buyerId])
+}
+
+model MarketplaceDispute {
+  id             String        @id @default(cuid())
+  orderId        String
+  reporterId     String
+  reason         String
+  status         DisputeStatus @default(OUVERT)
+  resolutionNote String?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  order    MarketplaceOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  reporter User             @relation(fields: [reporterId], references: [id])
+
+  @@index([orderId])
+  @@index([status])
 }

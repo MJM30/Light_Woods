@@ -311,6 +311,9 @@ export default function StorefrontClient({
               <Link href="/" className="text-wood-300 font-semibold">
                 Accueil
               </Link>
+              <Link href="/marketplace" className="hover:text-wood-300 transition">
+                Marketplace
+              </Link>
               <Link href="/catalogue" className="hover:text-wood-300 transition">
                 Catalogue
               </Link>

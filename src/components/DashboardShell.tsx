@@ -20,6 +20,7 @@ import {
   ExternalLink,
   Search,
   Bell,
+  Store,
 } from "lucide-react";
 import { ROLE_LABELS } from "@/lib/format";
 
@@ -31,6 +32,7 @@ interface UserInfo {
 
 const MAIN_MENU = [
   { href: "/dashboard", label: "Tableau de bord", icon: LayoutDashboard },
+  { href: "/dashboard/marketplace", label: "Marketplace B2B", icon: Store },
   { href: "/dashboard/produits", label: "Produits bois", icon: Package },
   { href: "/dashboard/ventes", label: "Ventes & Devis", icon: ShoppingBag },
   { href: "/dashboard/clients", label: "Clients", icon: Users },
