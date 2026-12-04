@@ -22,7 +22,7 @@ export default function PublicFooter() {
         <div>
           <h4 className="font-bold text-wood-950 text-xs uppercase mb-3">Navigation</h4>
           <ul className="space-y-2 text-xs text-neutral-600">
-            <li><Link href="/" className="hover:text-forest-700">Accueil</Link></li>
+            <li><Link href="/" className="hover:text-forest-700">Marketplace</Link></li>
             <li><Link href="/catalogue" className="hover:text-forest-700">Catalogue</Link></li>
             <li><Link href="/a-propos" className="hover:text-forest-700">À propos</Link></li>
             <li><Link href="/contact" className="hover:text-forest-700">Contact</Link></li>

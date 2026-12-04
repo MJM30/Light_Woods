@@ -295,9 +295,6 @@ export default function MarketplacePage() {
             <Link href="/acheteur" className="text-neutral-700 hover:text-forest-700">
               Mes commandes
             </Link>
-            <Link href="/vendeur" className="text-neutral-700 hover:text-forest-700">
-              Espace Vendeur
-            </Link>
             <Link
               href="/connexion"
               className="px-3.5 py-2 border border-neutral-300 hover:bg-neutral-50 text-neutral-900"

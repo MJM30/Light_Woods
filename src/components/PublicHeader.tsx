@@ -6,8 +6,7 @@ import { usePathname } from "next/navigation";
 import { ShoppingCart, Menu, X } from "lucide-react";
 
 const LINKS = [
-  { href: "/", label: "Accueil" },
-  { href: "/marketplace", label: "Marketplace" },
+  { href: "/", label: "Marketplace" },
   { href: "/catalogue", label: "Catalogue" },
   { href: "/a-propos", label: "À propos" },
   { href: "/contact", label: "Contact" },

@@ -7,7 +7,7 @@ import {
   WoodCondition,
   WoodUnit,
 } from "@prisma/client";
-import { prisma } from "@/lib/prisma";
+import { prisma, isDatabaseReachable } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
 import { logAudit } from "@/lib/audit";
 import {
@@ -45,6 +45,9 @@ export async function GET() {
   }
 
   try {
+    if (!(await isDatabaseReachable())) {
+      throw new Error("DB_OFFLINE");
+    }
     const shop = await prisma.sellerShop.findUnique({
       where: { ownerId: session.userId },
       include: {
@@ -151,6 +154,9 @@ export async function POST(request: Request) {
   }
 
   try {
+    if (!(await isDatabaseReachable())) {
+      throw new Error("DB_OFFLINE");
+    }
     const shop = await prisma.sellerShop.findUnique({ where: { ownerId: session.userId } });
     if (!shop) {
       return NextResponse.json({ error: "Boutique vendeur introuvable." }, { status: 404 });
@@ -195,6 +201,9 @@ export async function PATCH(request: Request) {
   }
 
   try {
+    if (!(await isDatabaseReachable())) {
+      throw new Error("DB_OFFLINE");
+    }
     const shop = await prisma.sellerShop.findUnique({ where: { ownerId: session.userId } });
     if (!shop) {
       return NextResponse.json({ error: "Boutique introuvable." }, { status: 404 });

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { prisma, isDatabaseReachable } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
 import { SaleStatus, PurchaseStatus, CashTransactionType } from "@prisma/client";
 
@@ -10,6 +10,9 @@ export async function GET(request: Request) {
   }
 
   try {
+    if (!(await isDatabaseReachable())) {
+      throw new Error("DB_OFFLINE");
+    }
     const { searchParams } = new URL(request.url);
     const period = searchParams.get("period") || "30d";
 

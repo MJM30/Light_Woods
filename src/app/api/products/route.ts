@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { prisma } from "@/lib/prisma";
+import { prisma, isDatabaseReachable } from "@/lib/prisma";
 import { getSession, hasRole, ROLE_PERMISSIONS } from "@/lib/auth";
 import { WoodCondition, WoodUnit } from "@prisma/client";
 import { logAudit } from "@/lib/audit";
@@ -38,6 +38,9 @@ export async function GET(request: Request) {
   const lowStockOnly = searchParams.get("lowStock") === "true";
 
   try {
+    if (!(await isDatabaseReachable())) {
+      throw new Error("DB_OFFLINE");
+    }
     const [products, warehouses] = await Promise.all([
       prisma.product.findMany({
         where: {

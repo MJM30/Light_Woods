@@ -3,12 +3,14 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Trees, Lock, ArrowLeft } from "lucide-react";
+import { Eye, EyeOff } from "lucide-react";
 
 export default function ConnexionPage() {
   const router = useRouter();
-  const [email, setEmail] = useState("admin@lightwoods.cd");
-  const [password, setPassword] = useState("LightWoods2026!");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [rememberMe, setRememberMe] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -40,105 +42,161 @@ export default function ConnexionPage() {
   };
 
   return (
-    <div className="min-h-screen bg-forest-950 flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-8">
-        <div className="flex items-center justify-between mb-6">
-          <div className="flex items-center gap-2.5">
+    <div className="min-h-screen grid lg:grid-cols-2 bg-white text-neutral-900">
+      {/* Panneau gauche : Visuel plein cadre fidèle à la maquette */}
+      <div
+        className="hidden lg:flex relative bg-cover bg-center flex-col justify-between p-10 text-white"
+        style={{ backgroundImage: "url('/images/hero-chantier.jpg')" }}
+      >
+        <div className="absolute inset-0 bg-wood-950/60" />
+
+        <Link href="/" className="relative z-10 flex items-center gap-3 w-fit">
+          <img
+            src="/images/logo-light-woods.jpg"
+            alt="Logo Light Woods"
+            className="w-10 h-10 object-cover border border-white/40 bg-white"
+          />
+          <span className="text-lg font-extrabold tracking-tight text-white">
+            Light Woods
+          </span>
+        </Link>
+
+        <div className="relative z-10 max-w-md space-y-3">
+          <h2 className="text-4xl font-extrabold leading-tight">
+            Trouvez le meilleur bois de construction
+          </h2>
+          <p className="text-sm text-neutral-200 leading-relaxed">
+            Commandez directement auprès de fournisseurs vérifiés à Kinshasa et suivez
+            vos livraisons en quelques clics.
+          </p>
+          <div className="flex items-center gap-2 pt-3">
+            <span className="w-8 h-1 bg-white block" />
+            <span className="w-1.5 h-1 bg-white/50 block" />
+            <span className="w-1.5 h-1 bg-white/50 block" />
+          </div>
+        </div>
+      </div>
+
+      {/* Panneau droit : Formulaire de connexion épuré sur fond blanc */}
+      <div className="flex flex-col justify-between p-6 sm:p-10 lg:p-12 bg-white">
+        {/* Barre supérieure */}
+        <div className="flex items-center justify-between">
+          <Link href="/" className="lg:hidden flex items-center gap-2">
             <img
               src="/images/logo-light-woods.jpg"
               alt="Logo Light Woods"
-              className="w-11 h-11 rounded-full object-cover border border-wood-100"
+              className="w-9 h-9 object-cover border border-neutral-200"
             />
-            <div>
-              <h1 className="text-xl font-bold text-wood-950 leading-none">
-                Light Woods
-              </h1>
-              <p className="text-xs text-forest-700 font-semibold mt-0.5">
-                Espace de gestion ERP
-              </p>
-            </div>
-          </div>
-          <Link
-            href="/"
-            className="text-xs font-medium text-neutral-500 hover:text-forest-800 inline-flex items-center gap-1"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            Site public
+            <span className="font-extrabold text-wood-950">Light Woods</span>
           </Link>
+          <div className="ml-auto flex items-center gap-3">
+            <Link
+              href="/"
+              className="text-xs font-semibold text-neutral-600 hover:text-forest-700"
+            >
+              Marketplace
+            </Link>
+            <Link
+              href="/inscription"
+              className="px-5 py-2 bg-neutral-950 hover:bg-forest-800 text-white text-xs font-semibold transition"
+            >
+              S&apos;inscrire
+            </Link>
+          </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="block text-xs font-semibold text-neutral-700 mb-1">
-              Adresse e-mail professionnelle
-            </label>
-            <input
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-lg border border-neutral-300 text-sm focus:outline-none focus:ring-2 focus:ring-forest-600"
-            />
+        {/* Formulaire centré */}
+        <div className="max-w-sm w-full mx-auto my-auto py-10 space-y-6">
+          <div className="space-y-1.5">
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-neutral-950 tracking-tight">
+              Bon retour sur Light Woods !
+            </h1>
+            <p className="text-xs text-neutral-500">
+              Connectez-vous à votre compte acheteur, vendeur ou administrateur.
+            </p>
           </div>
 
-          <div>
-            <label className="block text-xs font-semibold text-neutral-700 mb-1">
-              Mot de passe
-            </label>
-            <input
-              type="password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-lg border border-neutral-300 text-sm focus:outline-none focus:ring-2 focus:ring-forest-600"
-            />
-          </div>
-
-          {error && (
-            <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm">
-              {error}
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div>
+              <label className="block text-xs font-semibold text-neutral-700 mb-1.5">
+                Votre adresse e-mail
+              </label>
+              <input
+                type="email"
+                required
+                autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="nom@entreprise.cd"
+                className="w-full px-3.5 py-2.5 border border-neutral-300 text-sm text-neutral-900 focus:outline-none focus:border-neutral-950"
+              />
             </div>
-          )}
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full py-2.5 rounded-lg bg-forest-900 hover:bg-forest-800 text-white font-semibold text-sm inline-flex items-center justify-center gap-2 transition disabled:opacity-60 cursor-pointer"
-          >
-            <Lock className="w-4 h-4" />
-            {loading ? "Connexion en cours..." : "Se connecter"}
-          </button>
-        </form>
+            <div>
+              <label className="block text-xs font-semibold text-neutral-700 mb-1.5">
+                Mot de passe
+              </label>
+              <div className="relative">
+                <input
+                  type={showPassword ? "text" : "password"}
+                  required
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••••"
+                  className="w-full pl-3.5 pr-10 py-2.5 border border-neutral-300 text-sm text-neutral-900 focus:outline-none focus:border-neutral-950"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-700 cursor-pointer"
+                  aria-label="Afficher ou masquer le mot de passe"
+                >
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
+            </div>
 
-        <div className="mt-6 p-4 rounded-xl bg-wood-50 border border-wood-100 text-xs text-neutral-700 space-y-1.5">
-          <p className="font-bold text-wood-900">
-            Comptes de démonstration (mot de passe : LightWoods2026!) :
+            <div className="flex items-center justify-between text-xs">
+              <label className="inline-flex items-center gap-2 text-neutral-600 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={rememberMe}
+                  onChange={(e) => setRememberMe(e.target.checked)}
+                  className="accent-forest-700"
+                />
+                Se souvenir de moi
+              </label>
+              <Link href="/contact" className="text-neutral-500 hover:text-forest-700">
+                Mot de passe oublié ?
+              </Link>
+            </div>
+
+            {error && (
+              <div className="p-3 bg-red-50 border border-red-200 text-red-700 text-xs">
+                {error}
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full py-3 bg-neutral-950 hover:bg-forest-800 text-white font-semibold text-sm transition disabled:opacity-60 cursor-pointer"
+            >
+              {loading ? "Connexion en cours..." : "Se connecter"}
+            </button>
+          </form>
+
+          <p className="text-center text-xs text-neutral-500 pt-4">
+            Vous n&apos;avez pas encore de compte ?{" "}
+            <Link href="/inscription" className="text-forest-700 font-bold hover:underline">
+              S&apos;inscrire
+            </Link>
           </p>
-          <div className="grid grid-cols-2 gap-1.5 pt-1">
-            {[
-              { label: "Admin (Light)", mail: "admin@lightwoods.cd" },
-              { label: "Vendeur (Scierie Équateur)", mail: "vendeur@equateur-bois.cd" },
-              { label: "Acheteur (J.-P. Kasongo)", mail: "acheteur@lightwoods.cd" },
-              { label: "Gestionnaire (Grace Kabila)", mail: "gestion@lightwoods.cd" },
-            ].map((acc) => (
-              <button
-                key={acc.mail}
-                type="button"
-                onClick={() => {
-                  setEmail(acc.mail);
-                  setPassword("LightWoods2026!");
-                }}
-                className="text-left px-2.5 py-1.5 rounded-lg bg-white border border-wood-200 hover:border-forest-500 transition cursor-pointer"
-              >
-                <span className="font-semibold text-forest-900 block">
-                  {acc.label}
-                </span>
-                <span className="text-[11px] text-neutral-500 truncate block">
-                  {acc.mail}
-                </span>
-              </button>
-            ))}
-          </div>
+        </div>
+
+        <div className="text-center text-[11px] text-neutral-400">
+          © 2026 Light Woods SARL — Kinshasa, RDC
         </div>
       </div>
     </div>

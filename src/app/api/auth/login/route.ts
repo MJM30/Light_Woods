@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { UserRole } from "@prisma/client";
-import { prisma } from "@/lib/prisma";
+import { prisma, isDatabaseReachable } from "@/lib/prisma";
 import {
   verifyPassword,
   createSessionToken,
@@ -79,6 +79,9 @@ export async function POST(request: Request) {
     let dbAvailable = true;
 
     try {
+      if (!(await isDatabaseReachable())) {
+        throw new Error("DB_OFFLINE");
+      }
       const user = await prisma.user.findUnique({ where: { email } });
       if (user && user.isActive) {
         const valid = await verifyPassword(password, user.passwordHash);

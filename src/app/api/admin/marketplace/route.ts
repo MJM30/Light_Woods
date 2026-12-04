@@ -6,7 +6,7 @@ import {
   MarketplacePaymentStatus,
   ShopStatus,
 } from "@prisma/client";
-import { prisma } from "@/lib/prisma";
+import { prisma, isDatabaseReachable } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
 import { logAudit } from "@/lib/audit";
 import {
@@ -24,6 +24,9 @@ export async function GET() {
   }
 
   try {
+    if (!(await isDatabaseReachable())) {
+      throw new Error("DB_OFFLINE");
+    }
     const [settings, shops, listings, orders, disputes] = await Promise.all([
       prisma.platformSettings.findUnique({ where: { id: "default" } }),
       prisma.sellerShop.findMany({
